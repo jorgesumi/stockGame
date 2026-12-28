@@ -48,6 +48,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
         root.Widgets.Add(_news);
         root.Widgets.Add(_table);
         root.Widgets.Add(MakeButton("End day", () => Simulation.EndDay(_state)));
+        root.Widgets.Add(MakeButton("Eat ($29)", () => Simulation.Eat(_state)));
 
         var stats = new VerticalStackPanel { Spacing = 9 };
         stats.Widgets.Add(_stats);
@@ -64,7 +65,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
             DragDirection = DragDirection.None,
         };
         statsWindow.CloseButton.Visible = false;
-        statsWindow.Show(_desktop, new Point(600, 40));
+        statsWindow.Show(_desktop, new Point(600, 0));
     }
 
     private Button MakeButton(string text, System.Action action)
@@ -84,7 +85,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
     {
         _hunger.Value = _state.Hunger;
         _status.Text = $"Cash ${_state.Cash:F2}";
-        _stats.Text = $"Day {_state.Day}  Heat {_state.Heat}";
+        _stats.Text = $"Day {_state.Day}  Heat {_state.Heat} Pay {_state.Pay:F2}";
         _news.Text = _state.Today?.Headline ?? "";
         _table.Widgets.Clear();
 

@@ -35,6 +35,7 @@ public class GameState
     public int Heat { get; set; }
     public int Hunger { get; set; } = 100;
     public decimal Cash { get; set; } = 500;
+    public decimal Pay => 55m * Math.Clamp(Hunger / 100m, 0.5m, 1m);
     public decimal Rent { get; set; } = 1050;
     public bool Homeless { get; set; }
     public Evidence Evidence { get; set; }
@@ -116,10 +117,10 @@ public static class Simulation
 
     public static bool Eat(GameState s)
     {
-        if (s.Cash < 29 || s.Hunger == 0)
+        if (s.Cash < 29 || s.Hunger >= 100)
             return false;
         s.Cash -= 29;
-        s.Hunger = Math.Max(0, s.Hunger + 40);
+        s.Hunger = Math.Max(100, s.Hunger + 40);
         return true;
     }
 
@@ -140,7 +141,7 @@ public static class Simulation
         }
 
         // Uber pay
-        s.Cash += 55;
+        s.Cash += s.Pay;
 
         // Food
         s.Hunger -= 35;
