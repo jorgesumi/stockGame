@@ -33,13 +33,15 @@ public class GameState
     public int Day { get; set; } = 1;
     public int Version { get; set; } = 1;
     public int Heat { get; set; }
-    public int HungryDays { get; set; }
+    public int Hunger { get; set; } = 100;
     public decimal Cash { get; set; } = 500;
+    public decimal Rent { get; set; } = 1050;
     public bool Homeless { get; set; }
     public Evidence Evidence { get; set; }
     public bool Arrested => Heat >= 60 && Evidence.HasFlag(Evidence.PaperTrail);
     public bool Banned => Heat >= 60 && !Arrested;
-    public bool Dead => HungryDays >= 3;
+    public bool Dead => Hunger <= 0;
+    public bool HasPower { get; set; } = true;
     public Tip? Tip { get; set; }
     public News? Today { get; set; }
     public List<Stock> Stocks { get; set; } =
@@ -112,6 +114,15 @@ public static class Simulation
         return true;
     }
 
+    public static bool Eat(GameState s)
+    {
+        if (s.Cash < 29 || s.Hunger == 0)
+            return false;
+        s.Cash -= 29;
+        s.Hunger = Math.Max(0, s.Hunger + 40);
+        return true;
+    }
+
     public static void EndDay(GameState s)
     {
         var rng = new Random(s.Seed * 1000 + s.Day);
@@ -129,28 +140,26 @@ public static class Simulation
         }
 
         // Uber pay
-        s.Cash += 60;
+        s.Cash += 55;
 
         // Food
-        if (s.Cash >= 25)
-        {
-            s.Cash -= 25;
-            s.HungryDays = 0;
-        }
-        else
-        {
-            s.HungryDays++;
-        }
+        s.Hunger -= 35;
 
         // Rent
-        if (s.Day % 7 == 0)
+        if (s.Day % 30 == 0)
         {
-            s.Homeless = s.Cash < 350;
+            s.Homeless = s.Cash < s.Rent;
             if (!s.Homeless)
-                s.Cash -= 350;
+                s.Cash -= s.Rent;
         }
 
         s.Heat = Math.Max(0, s.Heat - 2);
+        if (s.Day % 30 == 3)
+        {
+            s.HasPower = s.Cash >= 40;
+            if (s.HasPower)
+                s.Cash -= 40;
+        }
         s.Day++;
         PublishNews(s);
     }

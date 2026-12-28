@@ -16,7 +16,7 @@ while (!s.Dead && !s.Banned && !s.Arrested)
         Console.WriteLine($"NEWS: {s.Today?.Headline}");
         Console.WriteLine("========================");
         Console.WriteLine(
-            $"Day {s.Day}  Cash ${s.Cash:F2}  Heat: {s.Heat} {(s.Homeless ? "  (homeless)" : "")}"
+            $"Day {s.Day}  Cash ${s.Cash:F2}   Hunger: {s.Hunger}   Heat: {s.Heat} {(s.Homeless ? "  (homeless)" : "")}"
         );
         Console.Write("-----------------------\n");
         foreach (var x in s.Stocks)
@@ -28,44 +28,53 @@ while (!s.Dead && !s.Banned && !s.Arrested)
         Console.WriteLine(" => Buy(TICKER, QTY)\n => Sell(TICKER, QTY)");
         if (s.Tip is { Bought: false })
             Console.WriteLine($" => Tip($100) {(s.Tip.Recorded ? "texts" : "whispers")}");
+        Console.WriteLine(" => Eat ($29)");
         Console.WriteLine(" => Next\n => Save \n => Quit");
         Console.WriteLine("-----------------------");
         showMenu = false;
     }
 
-    var p = (Console.ReadLine() ?? "quit").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var p = (Console.ReadLine() ?? "quit")
+        .ToLower()
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     if (p is ["quit"])
-        break;
+        break; // outside the switch so it exits the loop
 
-    if (p is ["next"])
+    switch (p)
     {
-        Simulation.EndDay(s);
-        showMenu = true;
-    }
-    else if (p is ["save"])
-    {
-        SaveGame.Save(s, path);
-        Console.WriteLine("Saved.");
-    }
-    else if (p is ["tip"] && Simulation.BuyTip(s))
-        Console.WriteLine($"{s.Tip!.Ticker} will go {(s.Tip.Up ? "up" : "down")} tomorrow.");
-    else if (
-        p is [("buy" or "sell") and var cmd, var t, var n]
-        && int.TryParse(n, out var q)
-        && q > 0
-        && Simulation.Trade(s, t.ToUpper(), cmd == "buy" ? q : -q)
-    )
-    {
-        Console.WriteLine($"Done. Cash ${s.Cash:F2}");
+        case ["next"]:
+            Simulation.EndDay(s);
+            showMenu = true;
+            break;
 
-        var held = s.Stocks.Find(x => x.Ticker == t.ToUpper())!;
+        case ["save"]:
+            SaveGame.Save(s, path);
+            Console.WriteLine("Saved.");
+            break;
 
-        if (held.Shares > 0)
-            Console.WriteLine($"{held.Ticker}: {held.Shares} shares, avg ${held.AvgCost:F2}");
+        case ["tip"] when Simulation.BuyTip(s):
+            Console.WriteLine($"{s.Tip!.Ticker} will go {(s.Tip.Up ? "up" : "down")} tomorrow.");
+            break;
+
+        case ["eat"] when Simulation.Eat(s):
+            Console.WriteLine($"You eat. Hunger: {s.Hunger}");
+            break;
+
+        case [("buy" or "sell") and var cmd, var t, var n]
+            when int.TryParse(n, out var q)
+                && q > 0
+                && Simulation.Trade(s, t.ToUpper(), cmd == "buy" ? q : -q):
+            Console.WriteLine($"Done. Cash ${s.Cash:F2}");
+            var held = s.Stocks.Find(x => x.Ticker == t.ToUpper())!;
+            if (held.Shares > 0)
+                Console.WriteLine($"{held.Ticker}: {held.Shares} shares, avg ${held.AvgCost:F2}");
+            break;
+
+        default:
+            Console.WriteLine("Can't do that.");
+            break;
     }
-    else
-        Console.WriteLine("Can't do that.");
 }
 
 if (s.Banned)
