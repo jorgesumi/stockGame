@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Cli/Cli.csproj" />
+  <Project Path="Game/Game.csproj" />
+  <Project Path="Sim.Tests/Sim.Tests.csproj" />
+  <Project Path="Sim/Sim.csproj" />
+</Solution>
