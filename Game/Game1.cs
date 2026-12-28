@@ -39,7 +39,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
         _hunger = new HorizontalProgressBar
         {
             Minimum = 0,
-            Maximum = 3,
+            Maximum = 100,
             Width = 200,
         };
 
@@ -51,14 +51,20 @@ public class Game1 : Microsoft.Xna.Framework.Game
 
         var stats = new VerticalStackPanel { Spacing = 9 };
         stats.Widgets.Add(_stats);
-        stats.Widgets.Add(_status);
-        stats.Widgets.Add(_hunger);
         stats.Widgets.Add(new Label { Text = "Food" });
         stats.Widgets.Add(_hunger);
 
         _desktop = new Desktop();
         new Window { Title = "Terminal", Content = root }.Show(_desktop, new Point(40, 40));
         Refresh();
+        var statsWindow = new Window
+        {
+            Title = "Stats",
+            Content = stats,
+            DragDirection = DragDirection.None,
+        };
+        statsWindow.CloseButton.Visible = false;
+        statsWindow.Show(_desktop, new Point(600, 40));
     }
 
     private Button MakeButton(string text, System.Action action)
@@ -78,7 +84,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
     {
         _hunger.Value = _state.Hunger;
         _status.Text = $"Cash ${_state.Cash:F2}";
-        _status.Text = $"Day {_state.Day} Hunger {_state.Hunger}  Heat {_state.Heat}";
+        _stats.Text = $"Day {_state.Day}  Heat {_state.Heat}";
         _news.Text = _state.Today?.Headline ?? "";
         _table.Widgets.Clear();
 
